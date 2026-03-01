@@ -7,6 +7,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import 'dotenv/config';
 
 import { EXERCISE_LIBRARY } from '../src/constants/exercises';
+import { INDIAN_FOOD_LIBRARY } from '../src/constants/foods';
 
 const adapter = new PrismaPg({
     connectionString: process.env.DATABASE_URL,
@@ -125,10 +126,30 @@ const seedTemplates = async () => {
     console.log(`  ✅ ${results.length} templates seeded`);
 };
 
+const seedFoods = async () => {
+    console.log('🍛 Seeding Indian Food Database...');
+
+    // Clear existing Indian foods to avoid duplicates on re-seed
+    await prisma.foodItem.deleteMany({
+        where: { isIndian: true }
+    });
+
+    const results = await Promise.all(
+        INDIAN_FOOD_LIBRARY.map((food) =>
+            prisma.foodItem.create({
+                data: food,
+            })
+        )
+    );
+
+    console.log(`  ✅ ${results.length} Indian food items seeded`);
+};
+
 const main = async () => {
     console.log('🌱 Starting seed...\n');
     await seedExercises();
     await seedTemplates();
+    await seedFoods();
     console.log('\n🎉 Seed complete!');
 };
 

@@ -19,10 +19,22 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { ROUTES } from '@/constants/appConstants';
+
+export interface IBadgeData {
+  id: string;
+  name: string;
+  icon: string;
+  xpReward: number;
+}
 
 interface IPageClientProps {
   userName: string;
+  gamificationStats: {
+    currentStreak: number;
+    longestStreak: number;
+    xp: number;
+    recentBadges: IBadgeData[];
+  } | null;
 }
 
 const container: Variants = {
@@ -56,17 +68,14 @@ const STATS = [
     bg: 'bg-forge-success/10',
   },
   {
-    label: 'Current Streak',
-    value: '12',
-    sub: 'days',
     icon: Flame,
     color: 'text-forge-orange',
     bg: 'bg-forge-orange/10',
   },
   {
-    label: 'Personal Records',
-    value: '3',
-    sub: 'this month',
+    label: 'Total XP',
+    value: '0', // Overridden in component
+    sub: 'xp',
     icon: Trophy,
     color: 'text-forge-warning',
     bg: 'bg-forge-warning/10',
@@ -85,10 +94,21 @@ const MACROS = [
   { label: 'Fat', current: 45, target: 70, unit: 'g', color: 'bg-chart-4' },
 ];
 
-const PageClient = ({ userName }: IPageClientProps) => {
+const PageClient = ({ userName, gamificationStats }: IPageClientProps) => {
   const firstName = userName.split(' ')[0];
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+
+  // Override dynamic STATS
+  const dynamicStats = STATS.map(stat => {
+    if (stat.label === 'Current Streak') {
+      return { ...stat, value: gamificationStats?.currentStreak.toString() || '0' };
+    }
+    if (stat.label === 'Total XP') {
+      return { ...stat, value: gamificationStats?.xp.toString() || '0' };
+    }
+    return stat;
+  });
 
   return (
     <motion.div
@@ -129,7 +149,7 @@ const PageClient = ({ userName }: IPageClientProps) => {
 
       {/* Stats Grid */}
       <motion.div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4" variants={item}>
-        {STATS.map((stat) => (
+        {dynamicStats.map((stat) => (
           <Card key={stat.label} className="forge-hover-lift border-border/50 bg-card/80">
             <CardContent className="flex flex-col gap-3 p-4">
               <div className={`flex items-center justify-center w-10 h-10 rounded-xl ${stat.bg}`}>
@@ -252,19 +272,19 @@ const PageClient = ({ userName }: IPageClientProps) => {
                 >
                   <Flame className="w-10 h-10 text-white" />
                 </motion.div>
-                <span className="text-3xl font-bold">12</span>
+                <span className="text-3xl font-bold">{gamificationStats?.currentStreak || 0}</span>
                 <span className="text-xs text-muted-foreground">day streak</span>
               </div>
               <div className="flex flex-col gap-2 flex-1">
                 <p className="text-sm font-semibold">Consistency is Key</p>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  You&apos;ve been training for 12 consecutive days. Your longest streak is 18 days.
+                  You&apos;ve been training for {gamificationStats?.currentStreak || 0} consecutive days. Your longest streak is {gamificationStats?.longestStreak || 0} days.
                   Keep pushing — discipline forges champions.
                 </p>
                 <div className="flex items-center gap-2 mt-2">
                   <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-forge-success/10 text-forge-success text-xs">
                     <TrendingUp className="w-3 h-3" />
-                    +5% vs last month
+                    +{gamificationStats?.xp || 0} XP earned
                   </div>
                 </div>
               </div>
@@ -279,22 +299,25 @@ const PageClient = ({ userName }: IPageClientProps) => {
               <CardTitle className="text-sm font-semibold">Recent Achievements</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
-              {[
-                { icon: '🔥', name: '10-Day Streak', xp: '+50 XP' },
-                { icon: '💪', name: 'First PR', xp: '+100 XP' },
-                { icon: '🎯', name: 'Macro Master', xp: '+25 XP' },
-              ].map((achievement) => (
-                <div key={achievement.name} className="flex items-center gap-3">
-                  <span className="text-lg">{achievement.icon}</span>
-                  <div className="flex flex-col gap-0.5 flex-1">
-                    <p className="text-sm font-medium">{achievement.name}</p>
+              {gamificationStats?.recentBadges && gamificationStats.recentBadges.length > 0 ? (
+                gamificationStats.recentBadges.map((badge) => (
+                  <div key={badge.id} className="flex items-center gap-3">
+                    <span className="text-lg">{badge.icon}</span>
+                    <div className="flex flex-col gap-0.5 flex-1">
+                      <p className="text-sm font-medium">{badge.name}</p>
+                    </div>
+                    <Badge variant="secondary" className="text-xs">
+                      <Zap className="w-3 h-3 mr-1 text-forge-warning" />
+                      +{badge.xpReward} XP
+                    </Badge>
                   </div>
-                  <Badge variant="secondary" className="text-xs">
-                    <Zap className="w-3 h-3 mr-1 text-forge-warning" />
-                    {achievement.xp}
-                  </Badge>
+                ))
+              ) : (
+                <div className="flex flex-col items-center justify-center h-24 text-center">
+                  <p className="text-sm text-muted-foreground mb-1">No badges yet</p>
+                  <p className="text-xs text-muted-foreground">Keep training to earn rewards!</p>
                 </div>
-              ))}
+              )}
             </CardContent>
           </Card>
         </motion.div>

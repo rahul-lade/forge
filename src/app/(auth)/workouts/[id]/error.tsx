@@ -8,6 +8,7 @@ import { ROUTES } from '@/constants/appConstants';
 
 export default function ErrorBoundary({
   error,
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
   reset,
 }: {
   error: Error & { digest?: string };
