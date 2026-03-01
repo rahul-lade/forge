@@ -83,6 +83,7 @@ export const saveGalleryPhotoAction = async (payload: ISavePhotoPayload) => {
     }
 };
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export const deleteGalleryPhotoAction = async (id: string, _publicId: string) => {
     const session = await auth();
     if (!session?.user?.id) throw new Error('Unauthorized');

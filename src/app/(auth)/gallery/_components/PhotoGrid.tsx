@@ -1,8 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import { CldImage } from 'next-cloudinary';
 import { format } from 'date-fns';
-import { Trash2, Lock } from 'lucide-react';
+import { Trash2, Lock, Sparkles } from 'lucide-react';
 
 import { deleteGalleryPhotoAction } from '@/server/actions/gallery.actions';
 import { toast } from 'sonner';
@@ -15,6 +16,8 @@ interface IPhotoGridProps {
 }
 
 export const PhotoGrid = ({ photos, isUnlocked }: IPhotoGridProps) => {
+  const [enhancedPhotos, setEnhancedPhotos] = useState<Record<string, boolean>>({});
+
   const handleDelete = async (id: string, publicId: string) => {
     if (!window.confirm('Are you sure you want to delete this photo?')) return;
     
@@ -25,6 +28,18 @@ export const PhotoGrid = ({ photos, isUnlocked }: IPhotoGridProps) => {
     } else {
       toast.error('Failed to delete photo');
     }
+  };
+
+  const toggleEnhance = (id: string) => {
+    setEnhancedPhotos((prev) => {
+      const isAlreadyEnhanced = !!prev[id];
+      if (!isAlreadyEnhanced) {
+        toast.success('AI enhancement applied');
+      } else {
+        toast.info('AI enhancement removed');
+      }
+      return { ...prev, [id]: !isAlreadyEnhanced };
+    });
   };
 
   if (photos.length === 0) {
@@ -43,6 +58,7 @@ export const PhotoGrid = ({ photos, isUnlocked }: IPhotoGridProps) => {
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
       {photos.map((photo) => {
         const isHidden = photo.isPrivate && !isUnlocked;
+        const isEnhanced = !!enhancedPhotos[photo.id];
         
         return (
           <div key={photo.id} className="relative group rounded-xl overflow-hidden aspect-[3/4] bg-card border border-border">
@@ -54,15 +70,30 @@ export const PhotoGrid = ({ photos, isUnlocked }: IPhotoGridProps) => {
               </div>
             ) : null}
             
-            <CldImage
-              src={photo.publicId}
-              fill
-              sizes="(max-width: 768px) 50vw, 25vw"
-              alt="Progress Photo"
-              className={`object-cover transition-transform duration-500 group-hover:scale-105 ${isHidden ? 'blur-2xl' : ''}`}
-              crop="fill"
-              gravity="auto"
-            />
+            {!isHidden && (
+              <CldImage
+                src={photo.publicId}
+                fill
+                sizes="(max-width: 768px) 50vw, 25vw"
+                alt="Progress Photo"
+                className={`object-cover transition-transform duration-500 group-hover:scale-105 ${isHidden ? 'blur-2xl' : ''}`}
+                crop="fill"
+                gravity="auto"
+                enhance={isEnhanced}
+              />
+            )}
+            {isHidden && (
+               // If it is hidden, we keep the original rendering without enhancement for privacy/performance
+               <CldImage
+                src={photo.publicId}
+                fill
+                sizes="(max-width: 768px) 50vw, 25vw"
+                alt="Progress Photo"
+                className={`object-cover transition-transform duration-500 group-hover:scale-105 blur-2xl`}
+                crop="fill"
+                gravity="auto"
+              />
+            )}
             
             {/* Overlay Info */}
             <div className={`absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/80 via-black/40 to-transparent transition-opacity ${isHidden ? 'opacity-0' : 'opacity-100 group-hover:opacity-100'}`}>
@@ -78,12 +109,22 @@ export const PhotoGrid = ({ photos, isUnlocked }: IPhotoGridProps) => {
 
             {/* Actions */}
             {!isHidden ? (
-              <button
-                onClick={() => handleDelete(photo.id, photo.publicId)}
-                className="absolute top-2 right-2 p-2 rounded-lg bg-black/50 text-white/70 hover:text-red-400 hover:bg-black/80 transition-all opacity-0 group-hover:opacity-100"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+              <>
+                <button
+                  onClick={() => toggleEnhance(photo.id)}
+                  className={`absolute top-2 right-12 p-2 rounded-lg bg-black/50 transition-all opacity-0 group-hover:opacity-100 ${isEnhanced ? 'text-forge-orange hover:bg-black/80' : 'text-white/70 hover:text-white hover:bg-black/80'}`}
+                  title="AI Enhance Image"
+                >
+                  <Sparkles className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => handleDelete(photo.id, photo.publicId)}
+                  className="absolute top-2 right-2 p-2 rounded-lg bg-black/50 text-white/70 hover:text-red-400 hover:bg-black/80 transition-all opacity-0 group-hover:opacity-100"
+                  title="Delete Photo"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </>
             ) : null}
           </div>
         );
