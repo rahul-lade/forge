@@ -1,9 +1,3 @@
+/blog was unexpected at this time.
 
-D:\my_projects\forge\src\app\(auth)\dashboard\_components\PageClient.tsx
-  22:10  warning  'ROUTES' is defined but never used  @typescript-eslint/no-unused-vars
-
-D:\my_projects\forge\src\app\(auth)\workouts\[id]\error.tsx
-  11:3  warning  'reset' is defined but never used  @typescript-eslint/no-unused-vars
-
-✖ 2 problems (0 errors, 2 warnings)
-
+D:\my_projects\forge>  "C:\Program Files\nodejs\\node.exe"  "C:\Program Files\nodejs\\node_modules\corepack\dist\pnpm.js" eslint src/app/(public)/blog

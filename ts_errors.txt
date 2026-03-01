@@ -1,1 +1,0 @@
-src/app/(auth)/workouts/[id]/_components/PageClient.tsx(5,24): error TS2307: Cannot find module 'date-fns' or its corresponding type declarations.

@@ -1,0 +1,2 @@
+src/app/(public)/blog/page.tsx(23,17): error TS2322: Type '{ initialPosts: IBlogIndexPost[]; initialHasMore: boolean; totalPosts: number; categories: {}; categoryCounts: Record<string, number>; }' is not assignable to type 'IntrinsicAttributes & IPageClientProps'.
+  Property 'categories' does not exist on type 'IntrinsicAttributes & IPageClientProps'.

@@ -1,0 +1,2 @@
+
+D:\my_projects\forge>  "C:\Program Files\nodejs\\node.exe"  "C:\Program Files\nodejs\\node_modules\corepack\dist\pnpm.js" eslint src/app/(public)/blog src/server/actions/blog.actions.ts src/types/blog.ts
