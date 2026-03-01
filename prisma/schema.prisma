@@ -1,0 +1,426 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── ENUMS ────────────────────────────────────────
+
+enum Role {
+  USER
+  COACH
+  ADMIN
+}
+
+enum Plan {
+  FREE
+  PRO
+}
+
+enum MuscleGroup {
+  CHEST
+  BACK
+  SHOULDERS
+  BICEPS
+  TRICEPS
+  LEGS
+  CORE
+  CARDIO
+  FULL_BODY
+}
+
+enum WorkoutStatus {
+  IN_PROGRESS
+  COMPLETED
+  SKIPPED
+}
+
+enum MealType {
+  BREAKFAST
+  LUNCH
+  DINNER
+  SNACK
+  PRE_WORKOUT
+  POST_WORKOUT
+}
+
+enum BadgeType {
+  STREAK
+  VOLUME
+  CONSISTENCY
+  MILESTONE
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+}
+
+// ─── USER & AUTH ──────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  role          Role      @default(USER)
+  plan          Plan      @default(FREE)
+
+  // Profile
+  age           Int?
+  weight        Float?
+  height        Float?
+  goal          String?
+  experience    String?
+  galleryPin    String?
+
+  // Relations
+  accounts      Account[]
+  sessions      Session[]
+  workouts      Workout[]
+  meals         Meal[]
+  waterLogs     WaterLog[]
+  galleryPhotos GalleryPhoto[]
+  weightLogs    WeightLog[]
+  badges        UserBadge[]
+  aiChats       AiChat[]
+
+  // Coach relations
+  coachProfile    CoachProfile?
+  coachId         String?
+  coach           User?          @relation("CoachTrainees", fields: [coachId], references: [id])
+  trainees        User[]         @relation("CoachTrainees")
+  sentInvites     Invite[]       @relation("SentInvites")
+  receivedInvites Invite[]       @relation("ReceivedInvites")
+
+  // Gamification
+  xp             Int       @default(0)
+  currentStreak  Int       @default(0)
+  longestStreak  Int       @default(0)
+  lastActiveDate DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ─── COACH ────────────────────────────────────────
+
+model CoachProfile {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bio            String?  @db.Text
+  specialties    String[]
+  certifications String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Invite {
+  id        String       @id @default(cuid())
+  code      String       @unique @default(cuid())
+  coachId   String
+  coach     User         @relation("SentInvites", fields: [coachId], references: [id])
+  traineeId String?
+  trainee   User?        @relation("ReceivedInvites", fields: [traineeId], references: [id])
+  email     String?
+  status    InviteStatus @default(PENDING)
+  expiresAt DateTime
+
+  createdAt DateTime @default(now())
+}
+
+// ─── WORKOUT ──────────────────────────────────────
+
+model WorkoutTemplate {
+  id           String        @id @default(cuid())
+  name         String
+  description  String?
+  muscleGroups MuscleGroup[]
+  isPublic     Boolean       @default(false)
+  creatorId    String?
+  exercises    TemplateExercise[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model TemplateExercise {
+  id            String          @id @default(cuid())
+  templateId    String
+  template      WorkoutTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  exerciseId    String
+  exercise      Exercise        @relation(fields: [exerciseId], references: [id])
+  order         Int
+  defaultSets   Int             @default(3)
+  defaultReps   Int             @default(10)
+  defaultWeight Float?
+  restSeconds   Int             @default(90)
+}
+
+model Exercise {
+  id           String      @id @default(cuid())
+  name         String      @unique
+  muscleGroup  MuscleGroup
+  equipment    String?
+  instructions String?     @db.Text
+  imageUrl     String?
+
+  templateExercises TemplateExercise[]
+  workoutSets       WorkoutSet[]
+
+  createdAt DateTime @default(now())
+}
+
+model Workout {
+  id          String        @id @default(cuid())
+  userId      String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  templateId  String?
+  name        String
+  status      WorkoutStatus @default(IN_PROGRESS)
+  notes       String?       @db.Text
+  duration    Int?
+  startedAt   DateTime      @default(now())
+  completedAt DateTime?
+
+  sets WorkoutSet[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, startedAt])
+}
+
+model WorkoutSet {
+  id               String   @id @default(cuid())
+  workoutId        String
+  workout          Workout  @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  exerciseId       String
+  exercise         Exercise @relation(fields: [exerciseId], references: [id])
+  setNumber        Int
+  reps             Int
+  weight           Float
+  rpe              Float?
+  isPersonalRecord Boolean  @default(false)
+  notes            String?
+
+  createdAt DateTime @default(now())
+
+  @@index([workoutId])
+  @@index([exerciseId])
+}
+
+// ─── DIET & NUTRITION ─────────────────────────────
+
+model FoodItem {
+  id          String  @id @default(cuid())
+  name        String
+  nameHindi   String?
+  calories    Float
+  protein     Float
+  carbs       Float
+  fat         Float
+  fiber       Float?
+  servingSize Float   @default(100)
+  servingUnit String  @default("g")
+  isIndian    Boolean @default(false)
+  category    String?
+
+  mealEntries MealEntry[]
+
+  createdAt DateTime @default(now())
+
+  @@index([name])
+}
+
+model Meal {
+  id      String   @id @default(cuid())
+  userId  String
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type    MealType
+  date    DateTime @db.Date
+  notes   String?
+
+  entries MealEntry[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, date])
+}
+
+model MealEntry {
+  id         String    @id @default(cuid())
+  mealId     String
+  meal       Meal      @relation(fields: [mealId], references: [id], onDelete: Cascade)
+  foodItemId String?
+  foodItem   FoodItem? @relation(fields: [foodItemId], references: [id])
+  customName String?
+  quantity   Float
+  calories   Float
+  protein    Float
+  carbs      Float
+  fat        Float
+
+  createdAt DateTime @default(now())
+}
+
+model WaterLog {
+  id     String   @id @default(cuid())
+  userId String
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount Float
+  date   DateTime @db.Date
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, date])
+}
+
+// ─── GALLERY ──────────────────────────────────────
+
+model GalleryPhoto {
+  id           String  @id @default(cuid())
+  userId       String
+  user         User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  url          String
+  publicId     String
+  thumbnailUrl String?
+  caption      String?
+  isPrivate    Boolean @default(true)
+  takenAt      DateTime @default(now())
+  bodyWeight   Float?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, takenAt])
+}
+
+// ─── TRACKING ─────────────────────────────────────
+
+model WeightLog {
+  id     String   @id @default(cuid())
+  userId String
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weight Float
+  date   DateTime @db.Date
+  notes  String?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, date])
+}
+
+// ─── GAMIFICATION ─────────────────────────────────
+
+model Badge {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  description String
+  icon        String
+  type        BadgeType
+  threshold   Int
+  xpReward    Int       @default(0)
+
+  users UserBadge[]
+}
+
+model UserBadge {
+  id       String   @id @default(cuid())
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badgeId  String
+  badge    Badge    @relation(fields: [badgeId], references: [id])
+  earnedAt DateTime @default(now())
+
+  @@unique([userId, badgeId])
+}
+
+// ─── AI COACH ─────────────────────────────────────
+
+model AiChat {
+  id       String      @id @default(cuid())
+  userId   String
+  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title    String?
+  messages AiMessage[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AiMessage {
+  id      String @id @default(cuid())
+  chatId  String
+  chat    AiChat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  role    String
+  content String @db.Text
+
+  createdAt DateTime @default(now())
+}
+
+// ─── BLOG ─────────────────────────────────────────
+
+model BlogPost {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  excerpt     String?
+  content     String    @db.Text
+  coverImage  String?
+  tags        String[]
+  category    String?
+  authorId    String
+  isPublished Boolean   @default(false)
+  publishedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([slug])
+  @@index([isPublished])
+}
