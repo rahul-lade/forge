@@ -1,0 +1,4 @@
+src/app/(auth)/workouts/new/page.tsx(12,7): error TS2322: Type '({ exercises: ({ exercise: { id: string; name: string; createdAt: Date; muscleGroup: MuscleGroup; equipment: string | null; instructions: string | null; imageUrl: string | null; }; } & { ...; })[]; } & { ...; })[] | undefined' is not assignable to type 'ITemplateData[]'.
+  Type 'undefined' is not assignable to type 'ITemplateData[]'.
+src/app/(auth)/workouts/new/page.tsx(13,7): error TS2322: Type '{ id: string; name: string; createdAt: Date; muscleGroup: MuscleGroup; equipment: string | null; instructions: string | null; imageUrl: string | null; }[] | undefined' is not assignable to type 'IExerciseData[]'.
+  Type 'undefined' is not assignable to type 'IExerciseData[]'.
