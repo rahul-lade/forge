@@ -14,7 +14,11 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 
-const Topbar = () => {
+interface ITopbarProps {
+  currentStreak?: number;
+}
+
+const Topbar = ({ currentStreak = 0 }: ITopbarProps) => {
   const { data: session } = useSession();
 
   const initials = session?.user?.name
@@ -41,7 +45,7 @@ const Topbar = () => {
         {/* Streak */}
         <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-forge-orange/10 text-forge-orange">
           <Flame className="w-4 h-4" />
-          <span className="text-sm font-bold">12</span>
+          <span className="text-sm font-bold">{currentStreak}</span>
         </div>
 
         {/* Notifications */}

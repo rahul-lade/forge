@@ -4,9 +4,10 @@ import MobileNav from './MobileNav';
 
 interface IAppShellProps {
   children: React.ReactNode;
+  currentStreak?: number;
 }
 
-const AppShell = ({ children }: IAppShellProps) => {
+const AppShell = ({ children, currentStreak }: IAppShellProps) => {
   return (
     <div className="flex h-screen overflow-hidden bg-background">
       {/* Sidebar — hidden on mobile */}
@@ -16,7 +17,7 @@ const AppShell = ({ children }: IAppShellProps) => {
 
       {/* Main content */}
       <div className="flex flex-col flex-1 overflow-hidden">
-        <Topbar />
+        <Topbar currentStreak={currentStreak} />
         <main className="flex-1 overflow-y-auto pb-20 md:pb-0">
           {children}
         </main>
