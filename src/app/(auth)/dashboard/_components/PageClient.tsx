@@ -27,6 +27,23 @@ export interface IBadgeData {
   xpReward: number;
 }
 
+export interface IDashboardData {
+  workoutsThisWeek: number;
+  caloriesToday: number;
+  macros: {
+    protein: number;
+    carbs: number;
+    fat: number;
+  };
+  water: number;
+  recentWorkouts: {
+    name: string;
+    duration: string;
+    sets: number;
+    date: string;
+  }[];
+}
+
 interface IPageClientProps {
   userName: string;
   gamificationStats: {
@@ -35,6 +52,7 @@ interface IPageClientProps {
     xp: number;
     recentBadges: IBadgeData[];
   } | null;
+  dashboardData: IDashboardData;
 }
 
 const container: Variants = {
@@ -82,30 +100,23 @@ const STATS = [
   },
 ];
 
-const RECENT_WORKOUTS = [
-  { name: 'Push Day — Chest & Triceps', duration: '52 min', sets: 18, date: 'Today' },
-  { name: 'Pull Day — Back & Biceps', duration: '48 min', sets: 16, date: 'Yesterday' },
-  { name: 'Leg Day — Quads & Hamstrings', duration: '55 min', sets: 20, date: '2 days ago' },
-];
-
-const MACROS = [
-  { label: 'Protein', current: 120, target: 150, unit: 'g', color: 'bg-chart-1' },
-  { label: 'Carbs', current: 180, target: 250, unit: 'g', color: 'bg-chart-2' },
-  { label: 'Fat', current: 45, target: 70, unit: 'g', color: 'bg-chart-4' },
-];
-
-const PageClient = ({ userName, gamificationStats }: IPageClientProps) => {
+const PageClient = ({ userName, gamificationStats, dashboardData }: IPageClientProps) => {
   const firstName = userName.split(' ')[0];
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
-  // Override dynamic STATS
   const dynamicStats = STATS.map(stat => {
     if (stat.label === 'Current Streak') {
       return { ...stat, value: gamificationStats?.currentStreak.toString() || '0' };
     }
     if (stat.label === 'Total XP') {
       return { ...stat, value: gamificationStats?.xp.toString() || '0' };
+    }
+    if (stat.label === 'Workouts This Week') {
+      return { ...stat, value: dashboardData.workoutsThisWeek.toString() };
+    }
+    if (stat.label === 'Calories Today') {
+      return { ...stat, value: dashboardData.caloriesToday.toString() };
     }
     return stat;
   });
@@ -180,7 +191,11 @@ const PageClient = ({ userName, gamificationStats }: IPageClientProps) => {
               </Badge>
             </CardHeader>
             <CardContent className="flex flex-col gap-5">
-              {MACROS.map((macro) => (
+              {[
+                { label: 'Protein', current: dashboardData.macros.protein, target: 150, unit: 'g', color: 'bg-chart-1' },
+                { label: 'Carbs', current: dashboardData.macros.carbs, target: 250, unit: 'g', color: 'bg-chart-2' },
+                { label: 'Fat', current: dashboardData.macros.fat, target: 70, unit: 'g', color: 'bg-chart-4' }
+              ].map((macro) => (
                 <div key={macro.label} className="flex flex-col gap-2">
                   <div className="flex items-center justify-between text-sm">
                     <span className="font-medium">{macro.label}</span>
@@ -192,7 +207,7 @@ const PageClient = ({ userName, gamificationStats }: IPageClientProps) => {
                     <motion.div
                       className={`h-full rounded-full ${macro.color}`}
                       initial={{ width: 0 }}
-                      animate={{ width: `${(macro.current / macro.target) * 100}%` }}
+                      animate={{ width: `${Math.min((macro.current / macro.target) * 100, 100)}%` }}
                       transition={{ duration: 0.8, delay: 0.3, ease: 'easeOut' as const }}
                     />
                   </div>
@@ -206,9 +221,9 @@ const PageClient = ({ userName, gamificationStats }: IPageClientProps) => {
                     <Droplets className="w-4 h-4 text-blue-400" />
                     <span className="font-medium">Water</span>
                   </div>
-                  <span className="text-muted-foreground">2.1L / 3.0L</span>
+                  <span className="text-muted-foreground">{dashboardData.water}L / 3.0L</span>
                 </div>
-                <Progress value={70} className="h-2" />
+                <Progress value={Math.min((dashboardData.water / 3) * 100, 100)} className="h-2" />
               </div>
             </CardContent>
           </Card>
@@ -225,7 +240,7 @@ const PageClient = ({ userName, gamificationStats }: IPageClientProps) => {
               </Button>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
-              {RECENT_WORKOUTS.map((workout) => (
+              {dashboardData.recentWorkouts.map((workout) => (
                 <div
                   key={workout.name}
                   className="flex items-center gap-4 p-3 rounded-xl bg-muted/30 hover:bg-muted/50 transition-colors cursor-pointer"
