@@ -12,8 +12,21 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 
-const Sidebar = () => {
+interface ISidebarProps {
+  stats?: {
+    xp: number;
+    currentStreak?: number;
+    longestStreak?: number;
+    recentBadges?: any[];
+  } | null;
+}
+
+const Sidebar = ({ stats }: ISidebarProps) => {
   const pathname = usePathname();
+  const xp = stats?.xp || 0;
+  const level = Math.floor(xp / 1000) + 1;
+  const xpInLevel = xp % 1000;
+  const progress = (xpInLevel / 1000) * 100;
 
   return (
     <aside className="flex flex-col w-64 h-screen border-r border-sidebar-border bg-sidebar">
@@ -80,14 +93,14 @@ const Sidebar = () => {
       {/* Bottom: XP Bar */}
       <div className="flex flex-col gap-2 px-4 py-4 border-t border-sidebar-border">
         <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span>Level 3</span>
-          <span>1,250 / 2,000 XP</span>
+          <span>Level {level}</span>
+          <span>{xpInLevel} / 1,000 XP</span>
         </div>
         <div className="w-full h-1.5 rounded-full bg-muted overflow-hidden">
           <motion.div
             className="h-full rounded-full forge-gradient"
             initial={{ width: 0 }}
-            animate={{ width: '62.5%' }}
+            animate={{ width: `${progress}%` }}
             transition={{ duration: 1, delay: 0.5, ease: 'easeOut' as const }}
           />
         </div>

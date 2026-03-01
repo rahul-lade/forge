@@ -45,7 +45,7 @@ export const TRAINEE_SIDEBAR: Array<ISidebarSection> = [
         title: 'Insights',
         items: [
             { label: 'Analytics', href: ROUTES.ANALYTICS, icon: BarChart3 },
-            { label: 'AI Coach', href: ROUTES.AI_COACH, icon: Bot, proOnly: true },
+            { label: 'AI Coach', href: ROUTES.AI_COACH, icon: Bot },
         ],
     },
     {
@@ -83,7 +83,7 @@ export const COACH_SIDEBAR: Array<ISidebarSection> = [
         title: 'Insights',
         items: [
             { label: 'Analytics', href: ROUTES.ANALYTICS, icon: BarChart3 },
-            { label: 'AI Coach', href: ROUTES.AI_COACH, icon: Bot, proOnly: true },
+            { label: 'AI Coach', href: ROUTES.AI_COACH, icon: Bot },
         ],
     },
     {

@@ -81,32 +81,47 @@ export const UploadModal = ({ isOpen, onClose }: IUploadModalProps) => {
 
         {!photoData ? (
           <div className="flex flex-col items-center justify-center p-8 border-2 border-dashed border-border rounded-xl bg-card/30">
-            <CldUploadWidget
-              signatureEndpoint="/api/cloudinary/sign"
-              onSuccess={(result) => {
-                if (result.info && typeof result.info === 'object') {
-                  setPhotoData({
-                    url: result.info.secure_url,
-                    publicId: result.info.public_id,
-                  });
-                }
-              }}
-            >
-              {({ open }) => (
-                <div className="flex flex-col items-center gap-4 text-center">
-                  <div className="w-16 h-16 rounded-full bg-forge-orange/10 text-forge-orange flex items-center justify-center">
-                    <Camera className="w-8 h-8" />
+            {process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ? (
+              <CldUploadWidget
+                signatureEndpoint="/api/cloudinary/sign"
+                onSuccess={(result) => {
+                  if (result.info && typeof result.info === 'object') {
+                    setPhotoData({
+                      url: result.info.secure_url,
+                      publicId: result.info.public_id,
+                    });
+                  }
+                }}
+              >
+                {({ open }) => (
+                  <div className="flex flex-col items-center gap-4 text-center">
+                    <div className="w-16 h-16 rounded-full bg-forge-orange/10 text-forge-orange flex items-center justify-center">
+                      <Camera className="w-8 h-8" />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <p className="font-medium text-foreground">Add new photo</p>
+                      <p className="text-sm text-muted-foreground">Select a photo from your device</p>
+                    </div>
+                    <Button onClick={() => open()} className="mt-2 text-white forge-gradient shadow-md">
+                      Choose File
+                    </Button>
                   </div>
-                  <div className="flex flex-col gap-1">
-                    <p className="font-medium text-foreground">Add new photo</p>
-                    <p className="text-sm text-muted-foreground">Select a photo from your device</p>
-                  </div>
-                  <Button onClick={() => open()} className="mt-2 text-white forge-gradient shadow-md">
-                    Choose File
-                  </Button>
+                )}
+              </CldUploadWidget>
+            ) : (
+              <div className="flex flex-col items-center gap-4 text-center">
+                <div className="w-16 h-16 rounded-full bg-destructive/10 text-destructive flex items-center justify-center">
+                  <Camera className="w-8 h-8" />
                 </div>
-              )}
-            </CldUploadWidget>
+                <div className="flex flex-col gap-1">
+                  <p className="font-medium text-foreground">Upload Unavailable</p>
+                  <p className="text-sm text-muted-foreground">Gallery is not configured. Missing Cloudinary API key.</p>
+                </div>
+                <Button variant="outline" onClick={handleClose} className="mt-2">
+                  Close
+                </Button>
+              </div>
+            )}
           </div>
         ) : (
           <form onSubmit={handleSave} className="flex flex-col gap-5 mt-4">

@@ -132,8 +132,10 @@
     @apply bg-background text-foreground antialiased;
   }
 
-  button {
-    @apply cursor-pointer;
+  button,
+  [role="button"],
+  a {
+    cursor: pointer !important;
   }
 
   /* Scrollbar styling — luxury minimal */

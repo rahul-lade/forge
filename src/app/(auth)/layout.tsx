@@ -15,7 +15,7 @@ const AuthLayout = async ({
 
   const stats = await getGamificationStatsAction();
 
-  return <AppShell currentStreak={stats?.currentStreak || 0}>{children}</AppShell>;
+  return <AppShell stats={stats}>{children}</AppShell>;
 };
 
 export default AuthLayout;

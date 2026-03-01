@@ -55,6 +55,7 @@ export const LogMealDialog = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<Array<FoodItem>>([]);
   const [isSearching, setIsSearching] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
   const [aiDescription, setAiDescription] = useState('');
   const [isAIParsing, setIsAIParsing] = useState(false);
 
@@ -75,9 +76,11 @@ export const LogMealDialog = () => {
   const handleSearch = async () => {
     if (!searchQuery.trim()) return;
     setIsSearching(true);
+    setHasSearched(false);
     try {
       const results = await searchFoodsAction(searchQuery);
       setSearchResults(results);
+      setHasSearched(true);
     } catch (_error) {
       toast.error('Failed to search foods');
     } finally {
@@ -205,6 +208,12 @@ export const LogMealDialog = () => {
                 {isSearching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
               </Button>
             </div>
+
+            {hasSearched && searchResults.length === 0 && (
+              <div className="text-center py-6 text-sm text-muted-foreground bg-muted/20 rounded-md border border-border mt-2">
+                No food found for &quot;{searchQuery}&quot;. Try the AI parser below!
+              </div>
+            )}
 
             {searchResults.length > 0 && (
               <div className="flex flex-col gap-2 mt-2 max-h-48 overflow-y-auto">
