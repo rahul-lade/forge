@@ -9,7 +9,7 @@ export const ROUTES = {
     NUTRITION: '/nutrition',
     GALLERY: '/gallery',
     ANALYTICS: '/analytics',
-    AI_COACH: '/ai-coach',
+    AI_COACH: '/coach',
     SETTINGS: '/settings',
     BLOG: '/blog',
     COACH_TRAINEES: '/coach/trainees',

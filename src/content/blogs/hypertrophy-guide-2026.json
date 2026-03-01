@@ -1,0 +1,95 @@
+{
+    "slug": "hypertrophy-guide-2026",
+    "seo": {
+        "title": "The Ultimate Guide to Hypertrophy in 2026 | Forge",
+        "description": "Learn the science behind muscle growth. We break down mechanical tension, metabolic stress, and muscle damage for maximum gains.",
+        "keywords": [
+            "Hypertrophy",
+            "Muscle Building",
+            "Workout Guide"
+        ],
+        "ogType": "article"
+    },
+    "showTableOfContents": true,
+    "showRelatedPosts": false,
+    "sections": [
+        {
+            "id": "introduction",
+            "title": "Understanding Hypertrophy",
+            "blocks": [
+                {
+                    "type": "paragraph",
+                    "content": "Hypertrophy is the increase in the volume of an organ or tissue due to the enlargement of its component cells. In fitness, this refers to muscle growth."
+                },
+                {
+                    "type": "callout",
+                    "variant": "info",
+                    "content": "To achieve hypertrophy, your body needs three main drivers: Mechanical Tension, Metabolic Stress, and Muscle Damage."
+                }
+            ]
+        },
+        {
+            "id": "drivers",
+            "title": "The Three Drivers of Growth",
+            "blocks": [
+                {
+                    "type": "heading",
+                    "level": 3,
+                    "text": "1. Mechanical Tension"
+                },
+                {
+                    "type": "paragraph",
+                    "content": "This is achieved by lifting heavy weights through a full range of motion. It is the primary driver of muscle growth."
+                },
+                {
+                    "type": "heading",
+                    "level": 3,
+                    "text": "2. Metabolic Stress"
+                },
+                {
+                    "type": "paragraph",
+                    "content": "Ever felt 'the pump'? That's metabolic stress. It occurs when metabolites like lactate accumulate in the muscle tissue during high-rep sets."
+                },
+                {
+                    "type": "heading",
+                    "level": 3,
+                    "text": "3. Muscle Damage"
+                },
+                {
+                    "type": "paragraph",
+                    "content": "Eccentric loading (the lowering phase of an exercise) causes micro-tears in the muscle fibers. When you recover, these fibers heal thicker and stronger."
+                }
+            ]
+        },
+        {
+            "id": "action-plan",
+            "title": "Building Your Hypertrophy Routine",
+            "blocks": [
+                {
+                    "type": "bulletList",
+                    "items": [
+                        "Train each muscle group 2 times per week.",
+                        "Aim for 10-20 working sets per muscle group per week.",
+                        "Stay 1-3 reps away from absolute failure.",
+                        "Ensure you eat in a slight caloric surplus and consume enough protein (1.6g-2.2g per kg of bodyweight)."
+                    ]
+                },
+                {
+                    "type": "quote",
+                    "content": "Consistency and progressive overload over months and years dictate the winner.",
+                    "author": "Forge Coaches"
+                }
+            ]
+        }
+    ],
+    "faq": [
+        {
+            "question": "How long does it take to see hypertrophy?",
+            "answer": "Noticeable visual changes typically take 8-12 weeks of consistent training and proper nutrition."
+        },
+        {
+            "question": "Do I need to lift heavy to grow muscle?",
+            "answer": "Not necessarily. Studies show that muscle growth can be stimulated across a wide variety of rep ranges (from 5 to 30 reps) as long as sets are taken close to failure."
+        }
+    ]
+}

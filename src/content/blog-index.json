@@ -1,0 +1,55 @@
+{
+    "version": "1.0.0",
+    "lastUpdated": "2026-03-01",
+    "defaultAuthor": {
+        "name": "Forge Team",
+        "role": "Fitness Experts"
+    },
+    "categories": {
+        "training": {
+            "label": "Training",
+            "description": "Workout guides and methodology"
+        },
+        "nutrition": {
+            "label": "Nutrition",
+            "description": "Diet planning and macros"
+        },
+        "recovery": {
+            "label": "Recovery",
+            "description": "Sleep and active recovery strategies"
+        },
+        "mindset": {
+            "label": "Mindset",
+            "description": "Motivation and discipline"
+        },
+        "science": {
+            "label": "Science",
+            "description": "Research-backed fitness insights"
+        },
+        "gear": {
+            "label": "Gear",
+            "description": "Equipment reviews and guides"
+        }
+    },
+    "posts": [
+        {
+            "slug": "hypertrophy-guide-2026",
+            "title": "The Ultimate Guide to Hypertrophy in 2026",
+            "summary": "Learn the science behind muscle growth. We break down mechanical tension, metabolic stress, and muscle damage for maximum gains.",
+            "coverImage": "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=1200&h=675&fit=crop&q=80",
+            "category": "training",
+            "tags": [
+                "Hypertrophy",
+                "Muscle Building",
+                "Workout Guide"
+            ],
+            "author": {
+                "name": "Forge Team",
+                "role": "Fitness Experts"
+            },
+            "publishedAt": "2026-03-01",
+            "readingTime": 8,
+            "status": "published"
+        }
+    ]
+}

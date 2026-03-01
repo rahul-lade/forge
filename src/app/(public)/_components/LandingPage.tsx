@@ -81,12 +81,17 @@ const LandingPage = () => {
           </div>
           <span className="text-xl font-bold tracking-tight">{APP_NAME}</span>
         </div>
-        <Link href={ROUTES.LOGIN}>
-          <Button className="forge-gradient text-white font-medium hover:opacity-90 transition-opacity">
-            Get Started
-            <ArrowRight className="w-4 h-4 ml-1" />
-          </Button>
-        </Link>
+        <div className="flex items-center gap-6">
+          <Link href={ROUTES.BLOG} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors hidden sm:block">
+            Blog
+          </Link>
+          <Link href={ROUTES.LOGIN}>
+            <Button className="forge-gradient text-white font-medium hover:opacity-90 transition-opacity">
+              Get Started
+              <ArrowRight className="w-4 h-4 ml-1" />
+            </Button>
+          </Link>
+        </div>
       </nav>
 
       {/* Hero */}
