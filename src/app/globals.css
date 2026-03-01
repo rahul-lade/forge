@@ -1,26 +1,209 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
+
+/* ─── FORGE — LUXURY DARK DESIGN SYSTEM ─── */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+
+  /* Forge custom colors */
+  --color-forge-orange: var(--forge-orange);
+  --color-forge-ember: var(--forge-ember);
+  --color-forge-success: var(--forge-success);
+  --color-forge-warning: var(--forge-warning);
+  --color-forge-surface: var(--forge-surface);
+  --color-forge-surface-elevated: var(--forge-surface-elevated);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ─── FORGE DARK THEME (default) ─── */
+:root {
+  --radius: 0.75rem;
+
+  /* Core palette — luxury dark */
+  --background: oklch(0.11 0.005 250);
+  --foreground: oklch(0.95 0.005 250);
+
+  /* Cards — elevated charcoal */
+  --card: oklch(0.16 0.005 250);
+  --card-foreground: oklch(0.95 0.005 250);
+
+  /* Popover */
+  --popover: oklch(0.16 0.005 250);
+  --popover-foreground: oklch(0.95 0.005 250);
+
+  /* Primary — Forge Orange (fire/discipline) */
+  --primary: oklch(0.75 0.18 50);
+  --primary-foreground: oklch(0.13 0.005 250);
+
+  /* Secondary — steel gray */
+  --secondary: oklch(0.22 0.005 250);
+  --secondary-foreground: oklch(0.90 0.005 250);
+
+  /* Muted */
+  --muted: oklch(0.20 0.005 250);
+  --muted-foreground: oklch(0.60 0.005 250);
+
+  /* Accent — same as primary for brand consistency */
+  --accent: oklch(0.22 0.005 250);
+  --accent-foreground: oklch(0.95 0.005 250);
+
+  /* Destructive */
+  --destructive: oklch(0.65 0.22 25);
+
+  /* Borders & inputs */
+  --border: oklch(0.25 0.005 250);
+  --input: oklch(0.22 0.005 250);
+  --ring: oklch(0.75 0.18 50);
+
+  /* Chart colors — complementary warm palette */
+  --chart-1: oklch(0.75 0.18 50);
+  --chart-2: oklch(0.70 0.15 160);
+  --chart-3: oklch(0.65 0.20 280);
+  --chart-4: oklch(0.80 0.15 85);
+  --chart-5: oklch(0.60 0.18 340);
+
+  /* Sidebar */
+  --sidebar: oklch(0.13 0.005 250);
+  --sidebar-foreground: oklch(0.90 0.005 250);
+  --sidebar-primary: oklch(0.75 0.18 50);
+  --sidebar-primary-foreground: oklch(0.13 0.005 250);
+  --sidebar-accent: oklch(0.20 0.005 250);
+  --sidebar-accent-foreground: oklch(0.95 0.005 250);
+  --sidebar-border: oklch(0.22 0.005 250);
+  --sidebar-ring: oklch(0.75 0.18 50);
+
+  /* Forge brand tokens */
+  --forge-orange: oklch(0.75 0.18 50);
+  --forge-ember: oklch(0.65 0.22 30);
+  --forge-success: oklch(0.70 0.18 150);
+  --forge-warning: oklch(0.80 0.16 85);
+  --forge-surface: oklch(0.16 0.005 250);
+  --forge-surface-elevated: oklch(0.20 0.005 250);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  /* Scrollbar styling — luxury minimal */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: oklch(0.30 0.005 250);
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: oklch(0.40 0.005 250);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ─── UTILITY CLASSES ─── */
+@layer utilities {
+  /* Forge gradient backgrounds */
+  .forge-gradient {
+    background: linear-gradient(
+      135deg,
+      oklch(0.75 0.18 50) 0%,
+      oklch(0.65 0.22 30) 100%
+    );
+  }
+
+  .forge-gradient-subtle {
+    background: linear-gradient(
+      135deg,
+      oklch(0.75 0.18 50 / 10%) 0%,
+      oklch(0.65 0.22 30 / 5%) 100%
+    );
+  }
+
+  /* Glass morphism card */
+  .forge-glass {
+    background: oklch(0.16 0.005 250 / 80%);
+    backdrop-filter: blur(12px);
+    border: 1px solid oklch(0.30 0.005 250 / 40%);
+  }
+
+  /* Glow effect for CTAs */
+  .forge-glow {
+    box-shadow: 0 0 20px oklch(0.75 0.18 50 / 20%),
+                0 0 40px oklch(0.75 0.18 50 / 10%);
+  }
+
+  /* Forge text gradient */
+  .forge-text-gradient {
+    background: linear-gradient(
+      135deg,
+      oklch(0.85 0.16 50) 0%,
+      oklch(0.75 0.18 50) 50%,
+      oklch(0.65 0.22 30) 100%
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Subtle card hover lift */
+  .forge-hover-lift {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .forge-hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px oklch(0 0 0 / 30%);
+  }
 }
